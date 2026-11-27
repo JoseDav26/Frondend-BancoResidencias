@@ -1,0 +1,53 @@
+<ion-content>
+  <div class="app-container" style="max-width: 760px">
+    <p class="app-migas">{{ config()?.plural }} / {{ esEdicion() ? 'Editar' : 'Registrar' }}</p>
+    <h1 class="app-page-title">{{ esEdicion() ? 'Editar' : 'Registrar' }} {{ config()?.singular }}</h1>
+    @if (cargando()) {
+      <div class="app-state"><ion-spinner></ion-spinner></div>
+    } @else {
+      <form class="app-card" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        @for (campo of config()?.campos ?? []; track campo.nombre) {
+          @if (visible(campo)) {
+            <ion-item class="app-field" lines="none">
+              @switch (campo.tipo) {
+                @case ('textarea') {
+                  <ion-textarea [label]="campo.etiqueta" labelPlacement="stacked" fill="outline" [formControlName]="campo.nombre" [autoGrow]="true" rows="3"></ion-textarea>
+                }
+                @case ('select') {
+                  <ion-select [label]="campo.etiqueta" labelPlacement="stacked" fill="outline" placeholder="Elige una opción" [formControlName]="campo.nombre">
+                    @for (o of opciones(campo); track o.valor) {
+                      <ion-select-option [value]="o.valor">{{ o.texto }}</ion-select-option>
+                    }
+                  </ion-select>
+                }
+                @case ('multiselect') {
+                  <ion-select [label]="campo.etiqueta" labelPlacement="stacked" fill="outline" placeholder="Elige una o varias" [multiple]="true" [formControlName]="campo.nombre">
+                    @for (o of opciones(campo); track o.valor) {
+                      <ion-select-option [value]="o.valor">{{ o.texto }}</ion-select-option>
+                    }
+                  </ion-select>
+                }
+                @case ('toggle') {
+                  <ion-toggle [formControlName]="campo.nombre" justify="space-between">{{ campo.etiqueta }}</ion-toggle>
+                }
+                @default {
+                  <ion-input [label]="campo.etiqueta" labelPlacement="stacked" fill="outline" [type]="tipoInput(campo)" [formControlName]="campo.nombre"></ion-input>
+                }
+              }
+            </ion-item>
+            @if (campo.ayuda) {
+              <p class="app-ayuda">{{ campo.ayuda }}</p>
+            }
+            <app-field-error [control]="form.controls[campo.nombre]" />
+          }
+        }
+        @if (errorGeneral(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+        <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </ion-button>
+      </form>
+    }
+  </div>
+</ion-content>

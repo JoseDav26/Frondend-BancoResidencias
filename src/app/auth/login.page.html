@@ -1,0 +1,66 @@
+<ion-content>
+  <div class="acceso">
+    <section class="presentacion">
+      <div class="marca">
+        @if (logoVisible()) {
+          <img src="assets/logo-itsal.png" alt="Logotipo del ITSAL" (error)="logoVisible.set(false)" />
+        }
+        <span>Instituto Tecnológico<br />de Salina Cruz</span>
+      </div>
+      <h1>Conectamos talento.<br />Impulsamos proyectos.</h1>
+      <p>Banco de proyectos de residencia profesional: estudiantes, docentes y empresas en un solo lugar.</p>
+    </section>
+
+    <section class="tarjeta app-card">
+      <p class="sobre">Bienvenido a tu plataforma</p>
+      <h2>Inicia sesión</h2>
+      @if (expirada()) {
+        <p class="app-aviso ambar">Tu sesión terminó. Vuelve a iniciar sesión.</p>
+      }
+
+      <ion-button expand="block" class="microsoft" (click)="entrarConMicrosoft()">
+        <ion-icon slot="start" name="logo-microsoft" aria-hidden="true"></ion-icon>
+        Iniciar sesión con Microsoft
+      </ion-button>
+      <p class="app-ayuda">
+        Usa tu correo institucional &#64;salinacruz.tecnm.mx o el correo con el que Vinculación registró a tu empresa.
+        Tu cuenta determina automáticamente lo que puedes ver.
+      </p>
+
+      @if (!verAdmin()) {
+        <ion-button fill="clear" size="small" (click)="verAdmin.set(true)">Acceso de administrador</ion-button>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="entrarComoAdministrador()" novalidate>
+          <ion-item class="app-field" lines="none">
+            <ion-input label="Correo" labelPlacement="stacked" fill="outline" type="email" formControlName="email" autocomplete="username"></ion-input>
+          </ion-item>
+          <app-field-error [control]="form.controls.email" />
+          <ion-item class="app-field" lines="none">
+            <ion-input
+              label="Contraseña"
+              labelPlacement="stacked"
+              fill="outline"
+              [type]="verClave() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+            ></ion-input>
+            <ion-button slot="end" fill="clear" [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="verClave.set(!verClave())">
+              <ion-icon slot="icon-only" [name]="verClave() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <app-field-error [control]="form.controls.password" />
+          @if (error(); as mensaje) {
+            <p class="app-form-error">{{ mensaje }}</p>
+          }
+          <ion-button type="submit" expand="block" fill="outline" class="ion-margin-top" [disabled]="entrando()">
+            @if (entrando()) {
+              <ion-spinner name="dots"></ion-spinner>
+            } @else {
+              Entrar
+            }
+          </ion-button>
+        </form>
+      }
+    </section>
+  </div>
+</ion-content>

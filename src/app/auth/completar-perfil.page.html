@@ -1,0 +1,52 @@
+<ion-content>
+  <div class="app-container" style="max-width: 640px">
+    <p class="app-migas">Primer ingreso</p>
+    <h1 class="app-page-title">Completa tu perfil</h1>
+    <div class="app-card">
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Número de control" labelPlacement="stacked" fill="outline" [value]="numeroControl()" [readonly]="true"></ion-input>
+        </ion-item>
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Nombre completo" labelPlacement="stacked" fill="outline" formControlName="nombre"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.nombre" />
+        <div class="app-dos-columnas">
+          <div>
+            <ion-item class="app-field" lines="none">
+              <ion-select label="Carrera" labelPlacement="stacked" fill="outline" placeholder="Elige tu carrera" formControlName="carrera_id">
+                @for (c of catalogos()?.carreras ?? []; track c.id) {
+                  <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+            <app-field-error [control]="form.controls.carrera_id" />
+          </div>
+          <div>
+            <ion-item class="app-field" lines="none">
+              <ion-select label="Semestre" labelPlacement="stacked" fill="outline" placeholder="Elige" formControlName="semestre">
+                @for (s of semestres; track s) {
+                  <ion-select-option [value]="s">{{ s }}.º semestre</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+            <app-field-error [control]="form.controls.semestre" />
+          </div>
+        </div>
+        <p class="app-ayuda">Después solo el administrador podrá cambiar tu carrera.</p>
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Teléfono (opcional)" labelPlacement="stacked" fill="outline" type="tel" formControlName="telefono"></ion-input>
+        </ion-item>
+        <app-chips-input etiqueta="Conocimientos" ayuda="Escribe y presiona Enter: Python, redes, AutoCAD…" formControlName="conocimientos" />
+        <app-chips-input etiqueta="Intereses" ayuda="Temas que te gustaría trabajar en tu residencia." formControlName="intereses" />
+        <p class="app-ayuda">Tus conocimientos e intereses se usan para recomendarte proyectos.</p>
+        @if (error(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+        <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar y continuar' }}
+        </ion-button>
+      </form>
+    </div>
+  </div>
+</ion-content>

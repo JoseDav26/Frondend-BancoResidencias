@@ -1,0 +1,86 @@
+<ion-content>
+  <div class="app-container">
+    @if (auth.usuario(); as u) {
+      <p class="app-migas">{{ u.rol_label }} / Inicio</p>
+      <h1 class="app-page-title">Hola, {{ u.name }}</h1>
+      <app-candado-carrera />
+    }
+
+    @if (cargando() && kpis().length === 0) {
+      <div class="app-state"><ion-spinner></ion-spinner></div>
+    }
+    @if (error(); as mensaje) {
+      <div class="app-state">
+        <p>{{ mensaje }}</p>
+        <ion-button (click)="cargar()">Reintentar</ion-button>
+      </div>
+    }
+
+    <div class="app-kpis app-seccion">
+      @for (k of kpis(); track k.etiqueta) {
+        @if (k.url) {
+          <a class="app-kpi" [routerLink]="k.url" style="text-decoration: none">
+            <strong>{{ k.valor }}</strong>{{ k.etiqueta }}
+          </a>
+        } @else {
+          <div class="app-kpi"><strong>{{ k.valor }}</strong>{{ k.etiqueta }}</div>
+        }
+      }
+    </div>
+
+    @if (rol() === 'alumno') {
+      <div class="app-seccion">
+        <h2>Los más afines a tu perfil</h2>
+        @if (recomendaciones().length === 0 && !cargando()) {
+          <p class="app-texto">Completa tus conocimientos e intereses en Mi cuenta para recibir recomendaciones.</p>
+        }
+        <div class="app-grid">
+          @for (r of recomendaciones(); track r.proyecto.id) {
+            <app-tarjeta-proyecto [proyecto]="r.proyecto" [detalle]="'Afinidad ' + r.afinidad + ' % · ' + r.nivel" />
+          }
+        </div>
+      </div>
+    }
+
+    @if (rol() === 'docente' || rol() === 'empresa') {
+      <div class="app-acciones">
+        <ion-button routerLink="/proyectos/nuevo">Registrar proyecto</ion-button>
+        <ion-button fill="outline" routerLink="/mis-proyectos">Ver mis proyectos</ion-button>
+      </div>
+      @if (rol() === 'empresa') {
+        <div class="app-seccion app-aviso">
+          Recorrido de un proyecto externo:
+          @for (paso of recorridoExterno; track paso.estado; let ultimo = $last) {
+            <strong>{{ paso.etiqueta }}</strong>{{ ultimo ? '.' : ' → ' }}
+          }
+        </div>
+      }
+      <div class="app-seccion">
+        <h2>Proyectos recientes</h2>
+        @for (p of recientes(); track p.id) {
+          <a class="app-card" [routerLink]="['/proyecto', p.id]" style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; text-decoration: none; color: inherit">
+            <span>{{ p.folio }} · {{ p.titulo }}</span>
+            <app-estado-badge [estado]="p.estado" [etiqueta]="p.estado_label" />
+          </a>
+        } @empty {
+          @if (!cargando()) {
+            <p class="app-texto">Todavía no registras proyectos.</p>
+          }
+        }
+      </div>
+    }
+
+    @if (indicadores(); as ind) {
+      <div class="app-seccion app-card">
+        <h2>Proyectos por estado</h2>
+        @for (e of ind.por_estado; track e.clave) {
+          <div class="app-barra">
+            <span>{{ e.nombre }}</span>
+            <div class="pista"><div class="relleno" [style.width.%]="(e.total / maximoEstado()) * 100"></div></div>
+            <strong>{{ e.total }}</strong>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

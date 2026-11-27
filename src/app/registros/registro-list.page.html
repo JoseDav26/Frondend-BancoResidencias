@@ -1,0 +1,83 @@
+<ion-content>
+  @if (config(); as cfg) {
+    <div class="app-container">
+      <p class="app-migas">{{ auth.usuario()?.rol_label }} / {{ cfg.plural }}</p>
+      <h1 class="app-page-title">{{ cfg.plural }}</h1>
+
+      <div class="app-filtros">
+        <ion-input label="Buscar" labelPlacement="stacked" fill="outline" placeholder="Nombre o correo" [debounce]="400" (ionInput)="fijar('q', $event.detail.value)"></ion-input>
+        @for (f of cfg.filtros; track f.campo) {
+          <ion-select [label]="f.etiqueta" labelPlacement="stacked" fill="outline" placeholder="Todos" (ionChange)="fijar(f.campo, $event.detail.value)">
+            <ion-select-option [value]="null">Todos</ion-select-option>
+            @for (o of opcionesFiltro(f); track o.valor) {
+              <ion-select-option [value]="o.valor">{{ o.texto }}</ion-select-option>
+            }
+          </ion-select>
+        }
+      </div>
+      <div class="app-filtros-activos">
+        @if (conCandado()) {
+          <app-candado-carrera />
+        }
+        @if (pagination(); as p) {
+          <span>{{ p.total }} registros</span>
+        }
+        @if (cfg.alta && puedeEditar()) {
+          <ion-button size="small" [routerLink]="['/registros', tipo(), 'nuevo']">Registrar {{ cfg.singular }}</ion-button>
+        }
+      </div>
+
+      @if (cargando() && items().length === 0) {
+        <div class="app-state"><ion-spinner></ion-spinner></div>
+      }
+      @if (error(); as mensaje) {
+        <div class="app-state"><p>{{ mensaje }}</p><ion-button (click)="cargar(1)">Reintentar</ion-button></div>
+      } @else if (!cargando() && items().length === 0) {
+        <div class="app-state"><h2>Sin registros</h2><p>No hay {{ cfg.plural.toLowerCase() }} con estos filtros.</p></div>
+      }
+
+      @if (items().length > 0) {
+        <div class="app-card" style="padding: 0; overflow-x: auto">
+          <table class="app-tabla">
+            <thead>
+              <tr>
+                @for (c of cfg.columnas; track c.campo) {
+                  <th>{{ c.etiqueta }}</th>
+                }
+                @if (puedeEditar()) {
+                  <th></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of items(); track r.id) {
+                <tr [routerLink]="puedeEditar() ? ['/registros', tipo(), r.id, 'editar'] : null" [style.cursor]="puedeEditar() ? 'pointer' : 'default'">
+                  @for (c of cfg.columnas; track c.campo) {
+                    <td>{{ celda(r, c.campo) }}</td>
+                  }
+                  @if (puedeEditar()) {
+                    <td>
+                      <ion-button fill="clear" color="danger" size="small" (click)="confirmarBaja(r, $event)">
+                        {{ tipo() === 'usuario' ? 'Desactivar' : 'Eliminar' }}
+                      </ion-button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (pagination(); as p) {
+        @if (p.last_page > 1) {
+          <div class="app-paginacion">
+            <ion-button fill="clear" [disabled]="p.current_page <= 1 || cargando()" (click)="cargar(p.current_page - 1)">Anterior</ion-button>
+            <span>Página {{ p.current_page }} de {{ p.last_page }}</span>
+            <ion-button fill="clear" [disabled]="p.current_page >= p.last_page || cargando()" (click)="cargar(p.current_page + 1)">Siguiente</ion-button>
+          </div>
+        }
+      }
+    </div>
+  }
+</ion-content>

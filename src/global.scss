@@ -1,0 +1,495 @@
+/* Estilos globales. Los colores y medidas vienen de theme/variables.scss. */
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* ------------------------------------------------------------------------
+ * Clases de la aplicación
+ *   .app-container   columna centrada del contenido
+ *   .app-page-title  título grande de cada pantalla con su ruta
+ *   .app-card        tarjeta (ion-item o div)
+ *   .app-grid        rejilla de tarjetas
+ *   .app-chip        etiqueta pequeña; .app-chip.fijo = filtro con candado
+ *   .app-field       campo de formulario; .app-field-error y .app-form-error
+ *   .app-filtros     rejilla de filtros
+ *   .app-seccion     bloque con título dentro de una pantalla
+ *   .app-datos       lista etiqueta / valor
+ *   .app-kpis        tarjetas de indicadores; .app-barra barras horizontales
+ *   .app-state       carga, vacío, error y no encontrado
+ *   .estado-*        color de cada estado
+ * ------------------------------------------------------------------------ */
+body {
+  font-size: var(--app-font-size);
+}
+
+/* Encabezado: barra blanca con texto azul marino, como el diseño. */
+ion-header ion-toolbar {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  --border-color: var(--app-border);
+  --border-width: 0 0 1px 0;
+}
+ion-header,
+ion-header::after {
+  box-shadow: none;
+  background-image: none;
+}
+ion-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.app-toolbar-sub {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--app-text-muted);
+}
+
+/* Botones: esquinas de 8 px, sin mayúsculas forzadas. */
+ion-button {
+  --border-radius: var(--app-radius-field);
+  --box-shadow: none;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+ion-content ion-button:not([fill]),
+ion-content ion-button[fill='solid'] {
+  --background: var(--app-accent);
+  --background-hover: var(--app-accent-strong);
+  --background-focused: var(--app-accent-strong);
+  --background-activated: var(--app-accent-strong);
+  --color: var(--app-on-accent);
+}
+ion-button[fill='clear'] {
+  --color: var(--app-accent-text);
+}
+ion-button[fill='clear'][color='danger'] {
+  --color: var(--app-danger);
+}
+
+/* Barra lateral azul marino (menú). */
+ion-menu.app-menu-lateral {
+  --background: var(--app-navy);
+  --width: 264px;
+}
+ion-menu.app-menu-lateral ion-content {
+  --background: var(--app-navy);
+  --color: #e8eef8;
+}
+.app-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  padding: var(--app-space-4) var(--app-space-3) var(--app-space-2);
+  color: #ffffff;
+}
+.app-marca img {
+  height: 40px;
+  width: auto;
+}
+.app-marca strong {
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+.app-marca-sub {
+  padding: 0 var(--app-space-3) var(--app-space-3);
+  font-size: 0.8125rem;
+  color: #b8c6dc;
+}
+.app-menu-rol {
+  padding: var(--app-space-3) var(--app-space-3) var(--app-space-1);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #9fb1cc;
+}
+ion-list.app-menu {
+  background: transparent;
+  padding: 0 var(--app-space-2);
+}
+ion-list.app-menu ion-item {
+  --background: transparent;
+  --color: #e8eef8;
+  --border-radius: var(--app-radius-field);
+  --min-height: 44px;
+  margin-bottom: 2px;
+  font-size: 0.9375rem;
+}
+ion-list.app-menu ion-item ion-icon {
+  color: #c9d6ea;
+}
+ion-list.app-menu ion-item.activo {
+  --background: #1d4479;
+  font-weight: 600;
+}
+.app-menu-pie {
+  padding: var(--app-space-4) var(--app-space-3);
+  font-size: 0.75rem;
+  color: #9fb1cc;
+}
+
+/* Contenido. */
+.app-container {
+  max-width: var(--app-content-max-width);
+  margin: 0 auto;
+  padding: var(--app-space-4) var(--app-space-3) var(--app-space-5);
+}
+.app-migas {
+  margin: 0 0 var(--app-space-1);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+.app-page-title {
+  margin: 0 0 var(--app-space-3);
+  font-size: var(--app-font-size-title);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--app-text);
+}
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--app-space-3);
+}
+.app-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: var(--app-space-3);
+}
+ion-list.app-list {
+  background: transparent;
+  padding: 0;
+}
+ion-item.app-card {
+  --background: var(--app-surface);
+  --border-radius: var(--app-radius);
+  --inner-border-width: 0;
+  padding: 0;
+  margin-bottom: var(--app-space-2);
+}
+ion-item.app-card h2 {
+  font-size: var(--app-font-size);
+  font-weight: 600;
+  color: var(--app-text);
+}
+ion-item.app-card p {
+  color: var(--app-text-muted);
+  font-size: var(--app-font-size-small);
+}
+.app-tarjeta-proyecto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+}
+.app-tarjeta-proyecto .folio {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+.app-tarjeta-proyecto h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--app-text);
+}
+.app-tarjeta-proyecto .organismo {
+  font-size: 0.875rem;
+  color: var(--app-accent-text);
+}
+.app-tarjeta-proyecto .meta {
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+.app-tarjeta-proyecto .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-2);
+  margin-top: auto;
+}
+
+/* Etiquetas. */
+.app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--app-space-2);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent-soft);
+  color: var(--app-accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.app-chip + .app-chip,
+app-estado-badge + .app-chip,
+.app-chip + app-estado-badge {
+  margin-left: var(--app-space-1);
+}
+.app-chip.fijo {
+  background: var(--app-navy);
+  color: #ffffff;
+}
+.estado-registrado { background: rgba(91, 107, 130, 0.16); color: var(--app-text); }
+.estado-en_revision_vinculacion,
+.estado-en_validacion_division,
+.estado-en_revision_academica,
+.estado-en_revision { background: rgba(240, 160, 30, 0.2); color: var(--app-warning); }
+.estado-publicado { background: var(--app-accent-soft); color: var(--app-accent-text); }
+.estado-aprobado,
+.estado-aceptada { background: rgba(21, 122, 82, 0.16); color: var(--app-success); }
+.estado-asignado { background: var(--app-success); color: #ffffff; }
+.estado-canalizado { background: rgba(110, 60, 190, 0.16); color: #6b3fbf; }
+.estado-rechazado,
+.estado-rechazada { background: rgba(200, 40, 30, 0.14); color: var(--app-danger); }
+
+/* Formularios. */
+ion-item.app-field {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --inner-border-width: 0;
+  --overflow: visible;
+  overflow: visible;
+  margin-top: var(--app-space-3);
+}
+ion-item.app-field::part(native) {
+  overflow: visible;
+}
+ion-input,
+ion-textarea,
+ion-select {
+  --background: var(--app-surface);
+  --border-color: var(--app-border);
+  --border-radius: var(--app-radius-field);
+  --highlight-color-focused: var(--app-accent);
+  --color: var(--app-text);
+}
+.app-field-error {
+  display: block;
+  margin-top: var(--app-space-1);
+  font-size: var(--app-font-size-small);
+  color: var(--app-danger);
+}
+.app-form-error {
+  margin: var(--app-space-3) 0 0;
+  font-size: var(--app-font-size-small);
+  color: var(--app-danger);
+}
+.app-ayuda {
+  margin: var(--app-space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+.app-form-seccion {
+  margin-top: var(--app-space-4);
+}
+.app-form-seccion > h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--app-text);
+}
+.app-dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 var(--app-space-3);
+}
+
+/* Filtros. */
+.app-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--app-space-2) var(--app-space-3);
+  margin-bottom: var(--app-space-2);
+}
+.app-filtros-activos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-1);
+  margin: var(--app-space-2) 0 var(--app-space-3);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+
+/* Detalle y secciones. */
+.app-seccion {
+  margin-top: var(--app-space-4);
+}
+.app-seccion > h2 {
+  margin: 0 0 var(--app-space-2);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--app-text);
+}
+.app-datos {
+  display: grid;
+  grid-template-columns: minmax(120px, 32%) 1fr;
+  gap: var(--app-space-1) var(--app-space-3);
+  margin: 0;
+  font-size: var(--app-font-size-small);
+}
+.app-datos dt {
+  color: var(--app-text-muted);
+}
+.app-datos dd {
+  margin: 0;
+  color: var(--app-text);
+}
+.app-texto {
+  white-space: pre-line;
+  color: var(--app-text);
+  font-size: var(--app-font-size-small);
+}
+.app-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-3);
+}
+.app-aviso {
+  padding: var(--app-space-3);
+  border-radius: var(--app-radius);
+  background: var(--app-accent-soft);
+  color: var(--app-accent-text);
+  font-size: var(--app-font-size-small);
+}
+.app-aviso.ambar {
+  background: rgba(240, 160, 30, 0.16);
+  color: var(--app-warning);
+}
+
+/* Indicadores. */
+.app-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--app-space-3);
+}
+.app-kpi {
+  padding: var(--app-space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  font-size: var(--app-font-size-small);
+  color: var(--app-text-muted);
+}
+.app-kpi strong {
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--app-text);
+}
+.app-barra {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) 1fr 2.5rem;
+  align-items: center;
+  gap: var(--app-space-2);
+  margin-bottom: var(--app-space-1);
+  font-size: var(--app-font-size-small);
+  color: var(--app-text);
+}
+.app-barra .pista {
+  height: 10px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent-soft);
+}
+.app-barra .relleno {
+  height: 10px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent);
+}
+.app-barra .relleno.ambar {
+  background: #f0a01e;
+}
+.app-afinidad {
+  height: 6px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent-soft);
+}
+.app-afinidad > span {
+  display: block;
+  height: 6px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-success);
+}
+
+/* Estados de pantalla. */
+.app-state {
+  text-align: center;
+  padding: var(--app-space-5) var(--app-space-3);
+  color: var(--app-text-muted);
+}
+.app-state h2 {
+  margin: 0 0 var(--app-space-2);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+/* Paginación. */
+.app-paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-3);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+
+/* Marco: barra superior fija y, debajo, la pantalla activa. */
+#principal {
+  display: flex;
+  flex-direction: column;
+}
+#principal > ion-router-outlet {
+  position: relative;
+  flex: 1 1 auto;
+}
+ion-header ion-button .app-chip {
+  margin-left: 2px;
+  padding: 0 6px;
+}
+
+/* Tablas. */
+.app-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--app-font-size-small);
+}
+.app-tabla th,
+.app-tabla td {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--app-border);
+}
+.app-tabla th {
+  font-weight: 600;
+  color: var(--app-text-muted);
+  background: var(--app-bg);
+  white-space: nowrap;
+}
+.app-tabla tbody tr {
+  cursor: pointer;
+}
+.app-tabla tbody tr:hover,
+.app-tabla tbody tr:focus-visible {
+  background: var(--app-accent-soft);
+  outline: none;
+}
+.app-tabla td.numero {
+  text-align: right;
+}

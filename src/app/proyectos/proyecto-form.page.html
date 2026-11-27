@@ -1,0 +1,184 @@
+<ion-content>
+  <div class="app-container" style="max-width: 900px">
+    <p class="app-migas">{{ esDocente() ? 'Docente' : 'Empresa' }} / {{ esEdicion() ? 'Corregir proyecto' : 'Registrar proyecto' }}</p>
+    <h1 class="app-page-title">{{ esEdicion() ? 'Corregir proyecto' : esDocente() ? 'Registrar proyecto interno' : 'Registrar proyecto externo' }}</h1>
+
+    @if (cargando()) {
+      <div class="app-state"><ion-spinner></ion-spinner></div>
+    } @else {
+      @if (responsable(); as r) {
+        <div class="app-card">
+          <strong>{{ r.titulo }}</strong>
+          <p class="app-ayuda">{{ r.detalle }}</p>
+          @if (!esDocente()) {
+            <p class="app-ayuda">El docente asesor lo asigna la jefatura de carrera cuando se aprueba el proyecto.</p>
+          }
+        </div>
+      }
+
+      <form [formGroup]="form" novalidate>
+        <!-- 1. Datos generales -->
+        <section class="app-form-seccion app-card">
+          <h2>1. Datos generales</h2>
+          <div class="app-dos-columnas">
+            <div>
+              <ion-item class="app-field" lines="none">
+                <ion-select label="Periodo" labelPlacement="stacked" fill="outline" formControlName="periodo">
+                  @for (p of catalogos()?.periodos_registro ?? []; track p) {
+                    <ion-select-option [value]="p">{{ p }}</ion-select-option>
+                  }
+                </ion-select>
+              </ion-item>
+              <app-field-error [control]="form.controls.periodo" />
+            </div>
+            <div>
+              <ion-item class="app-field" lines="none">
+                <ion-input label="Colaboradores (opcional)" labelPlacement="stacked" fill="outline" formControlName="colaboradores"></ion-input>
+              </ion-item>
+              <app-field-error [control]="form.controls.colaboradores" />
+            </div>
+          </div>
+          <ion-item class="app-field" lines="none">
+            <ion-input label="Título del proyecto" labelPlacement="stacked" fill="outline" formControlName="titulo" [counter]="true" maxlength="255"></ion-input>
+          </ion-item>
+          <app-field-error [control]="form.controls.titulo" />
+
+          <p class="app-ayuda" style="margin-top: 16px">Tipo de proyecto</p>
+          <ion-radio-group formControlName="clasificacion">
+            @for (c of catalogos()?.clasificaciones ?? []; track c.clave) {
+              <ion-radio [value]="c.clave" labelPlacement="end" justify="start" style="margin-right: 24px">{{ c.nombre }}</ion-radio>
+            }
+          </ion-radio-group>
+
+          @if (esDocente()) {
+            <ion-item class="app-field" lines="none">
+              <ion-input label="Área del conocimiento" labelPlacement="stacked" fill="outline" placeholder="Escriba el área; se sugieren las oficiales" formControlName="area"></ion-input>
+            </ion-item>
+            <app-field-error [control]="form.controls.area" />
+            @if (sugerenciasArea().length > 0) {
+              <div class="app-filtros-activos">
+                <span>Sugerencias:</span>
+                @for (a of sugerenciasArea(); track a.clave) {
+                  <ion-button fill="outline" size="small" (click)="elegirArea(a.nombre)">{{ a.nombre }}</ion-button>
+                }
+              </div>
+            }
+            <p class="app-ayuda">Si no coincide con un área oficial, se guarda como «Otra» con el texto que escribió.</p>
+          } @else {
+            <ion-item class="app-field" lines="none">
+              <ion-select label="Área del conocimiento" labelPlacement="stacked" fill="outline" placeholder="Elige el área" formControlName="area">
+                @for (a of catalogos()?.areas ?? []; track a.clave) {
+                  <ion-select-option [value]="a.clave">{{ a.nombre }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+            <app-field-error [control]="form.controls.area" />
+            @if (esOtraArea()) {
+              <ion-item class="app-field" lines="none">
+                <ion-input label="Especifique el área" labelPlacement="stacked" fill="outline" formControlName="area_otra"></ion-input>
+              </ion-item>
+              <app-field-error [control]="form.controls.area_otra" />
+            }
+          }
+        </section>
+
+        <!-- 2. Alumnos solicitados -->
+        <section class="app-form-seccion app-card">
+          <h2>2. Alumnos solicitados</h2>
+          <ion-item class="app-field" lines="none">
+            <ion-select label="Carreras" labelPlacement="stacked" fill="outline" placeholder="Elige una o varias" [multiple]="true" formControlName="carreras">
+              @for (c of catalogos()?.carreras ?? []; track c.id) {
+                <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          <app-field-error [control]="form.controls.carreras" />
+          <p class="app-ayuda">La primera carrera que elija aparece como principal en el formato PDF.</p>
+          <div class="app-dos-columnas">
+            <div>
+              <ion-item class="app-field" lines="none">
+                <ion-select label="Número de alumnos" labelPlacement="stacked" fill="outline" formControlName="num_estudiantes">
+                  @for (n of catalogos()?.num_estudiantes ?? [1, 2, 3, 4, 5]; track n) {
+                    <ion-select-option [value]="n">{{ n }}</ion-select-option>
+                  }
+                </ion-select>
+              </ion-item>
+              <app-field-error [control]="form.controls.num_estudiantes" />
+            </div>
+            <div>
+              <ion-item class="app-field" lines="none">
+                <ion-select label="Modalidad" labelPlacement="stacked" fill="outline" formControlName="modalidad">
+                  @for (m of catalogos()?.modalidades ?? []; track m.clave) {
+                    <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
+                  }
+                </ion-select>
+              </ion-item>
+            </div>
+          </div>
+          <ion-item class="app-field" lines="none">
+            <ion-input label="Lugar de realización" labelPlacement="stacked" fill="outline" formControlName="ubicacion"></ion-input>
+          </ion-item>
+          <ion-item class="app-field" lines="none">
+            <ion-textarea label="Perfil profesional requerido" labelPlacement="stacked" fill="outline" formControlName="perfil_requerido" [autoGrow]="true" rows="2" [counter]="true" maxlength="1000"></ion-textarea>
+          </ion-item>
+          <app-field-error [control]="form.controls.perfil_requerido" />
+        </section>
+
+        <!-- 3. Descripción -->
+        <section class="app-form-seccion app-card">
+          <h2>3. Descripción del proyecto</h2>
+          @for (c of campos; track c.campo) {
+            <ion-item class="app-field" lines="none">
+              <ion-textarea
+                [label]="c.etiqueta"
+                labelPlacement="stacked"
+                fill="outline"
+                [formControlName]="c.campo"
+                [autoGrow]="true"
+                rows="3"
+                [counter]="true"
+                maxlength="3000"
+              ></ion-textarea>
+            </ion-item>
+            <app-field-error [control]="form.controls[c.campo]" />
+            <ion-button fill="clear" size="small" [disabled]="sugiriendo() !== null" (click)="sugerir(c.campo)">
+              <ion-icon slot="start" name="sparkles-outline"></ion-icon>
+              {{ sugiriendo() === c.campo ? 'Redactando…' : 'Sugerir con IA' }}
+            </ion-button>
+          }
+        </section>
+
+        <section class="app-form-seccion app-card">
+          <h2>Revisión antes de enviar</h2>
+          <ion-button fill="outline" (click)="revisar()">
+            <ion-icon slot="start" name="sparkles-outline"></ion-icon>Revisar con el asistente
+          </ion-button>
+          @if (revision(); as r) {
+            <p><strong>Calificación: {{ r.puntuacion }} / 100</strong>{{ r.ia ? ' · con IA' : '' }}</p>
+            @if (r.faltantes.length > 0) {
+              <p class="app-texto">Falta: {{ r.faltantes.join(', ') }}</p>
+            }
+            <ul class="app-texto">
+              @for (s of r.sugerencias; track $index) {
+                <li>{{ s }}</li>
+              }
+            </ul>
+          }
+          @if (esEdicion()) {
+            <p class="app-ayuda">Los documentos complementarios se adjuntan en el detalle del proyecto.</p>
+          }
+        </section>
+
+        @if (errorGeneral(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+        <div class="app-acciones">
+          <ion-button fill="outline" [disabled]="guardando()" (click)="guardar(false)">Guardar borrador</ion-button>
+          <ion-button [disabled]="guardando()" (click)="guardar(true)">
+            {{ guardando() ? 'Guardando…' : esDocente() ? 'Publicar en el banco' : 'Enviar a Vinculación' }}
+          </ion-button>
+        </div>
+      </form>
+    }
+  </div>
+</ion-content>

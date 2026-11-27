@@ -1,0 +1,119 @@
+<ion-content>
+  <div class="app-container">
+    <p class="app-migas">Banco de proyectos</p>
+    <h1 class="app-page-title">Banco de proyectos</h1>
+
+    <ion-item class="app-field" lines="none" style="margin-top: 0">
+      <ion-input
+        fill="outline"
+        placeholder="Buscar por título, folio u objetivo"
+        aria-label="Buscar"
+        [debounce]="400"
+        [value]="filtros().q ?? ''"
+        (ionInput)="fijar('q', $event.detail.value)"
+      ></ion-input>
+    </ion-item>
+
+    @if (catalogos(); as c) {
+      <div class="app-filtros app-seccion" style="margin-top: 16px">
+        <ion-select label="Periodo" labelPlacement="stacked" fill="outline" placeholder="Todos" [value]="filtros().periodo" (ionChange)="fijar('periodo', $event.detail.value)">
+          <ion-select-option [value]="null">Todos</ion-select-option>
+          @for (p of c.periodos; track p) {
+            <ion-select-option [value]="p">{{ p }}</ion-select-option>
+          }
+        </ion-select>
+        @if (!esAlumno()) {
+          <ion-select label="Estado" labelPlacement="stacked" fill="outline" placeholder="Todos" [value]="filtros().estado" (ionChange)="fijar('estado', $event.detail.value)">
+            <ion-select-option [value]="null">Todos</ion-select-option>
+            @for (e of c.estados; track e.clave) {
+              <ion-select-option [value]="e.clave">{{ e.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        }
+        <ion-select label="Tipo" labelPlacement="stacked" fill="outline" placeholder="Todos" [value]="filtros().tipo" (ionChange)="fijar('tipo', $event.detail.value)">
+          <ion-select-option [value]="null">Todos</ion-select-option>
+          <ion-select-option value="interno">Interno</ion-select-option>
+          <ion-select-option value="externo">Externo</ion-select-option>
+        </ion-select>
+        @if (veTodo()) {
+          <ion-select label="Departamento" labelPlacement="stacked" fill="outline" placeholder="Todos" [value]="filtros().departamento_id" (ionChange)="fijar('departamento_id', $event.detail.value)">
+            <ion-select-option [value]="null">Todos</ion-select-option>
+            @for (d of c.departamentos; track d.id) {
+              <ion-select-option [value]="d.id">{{ d.nombre }}</ion-select-option>
+            }
+          </ion-select>
+          <ion-select label="Carrera" labelPlacement="stacked" fill="outline" placeholder="Todas" [value]="filtros().carrera_id" (ionChange)="fijar('carrera_id', $event.detail.value)">
+            <ion-select-option [value]="null">Todas</ion-select-option>
+            @for (carrera of c.carreras; track carrera.id) {
+              <ion-select-option [value]="carrera.id">{{ carrera.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        }
+        <ion-select label="Empresa" labelPlacement="stacked" fill="outline" placeholder="Todas" [value]="filtros().organismo_id" (ionChange)="fijar('organismo_id', $event.detail.value)">
+          <ion-select-option [value]="null">Todas</ion-select-option>
+          @for (o of c.organismos; track o.id) {
+            <ion-select-option [value]="o.id">{{ o.nombre }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-select label="Área" labelPlacement="stacked" fill="outline" placeholder="Todas" [value]="filtros().area" (ionChange)="fijar('area', $event.detail.value)">
+          <ion-select-option [value]="null">Todas</ion-select-option>
+          @for (a of c.areas; track a.clave) {
+            <ion-select-option [value]="a.clave">{{ a.nombre }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-select label="Modalidad" labelPlacement="stacked" fill="outline" placeholder="Todas" [value]="filtros().modalidad" (ionChange)="fijar('modalidad', $event.detail.value)">
+          <ion-select-option [value]="null">Todas</ion-select-option>
+          @for (m of c.modalidades; track m.clave) {
+            <ion-select-option [value]="m.clave">{{ m.nombre }}</ion-select-option>
+          }
+        </ion-select>
+        @if (esAlumno() || conCandado()) {
+          <ion-input label="Perfil" labelPlacement="stacked" fill="outline" placeholder="Ej. Python" [debounce]="400" [value]="filtros().perfil ?? ''" (ionInput)="fijar('perfil', $event.detail.value)"></ion-input>
+        }
+      </div>
+    }
+
+    <div class="app-filtros-activos">
+      @if (conCandado()) {
+        <app-candado-carrera />
+      }
+      @if (pagination(); as p) {
+        <span>{{ p.total }} proyectos</span>
+      }
+      @if (hayFiltros()) {
+        <ion-button fill="clear" size="small" (click)="limpiar()">Limpiar filtros</ion-button>
+      }
+    </div>
+
+    @if (cargando() && items().length === 0) {
+      <div class="app-state"><ion-spinner></ion-spinner></div>
+    }
+    @if (error(); as mensaje) {
+      <div class="app-state">
+        <p>{{ mensaje }}</p>
+        <ion-button (click)="cargar(1)">Reintentar</ion-button>
+      </div>
+    } @else if (!cargando() && items().length === 0) {
+      <div class="app-state">
+        <h2>No hay proyectos con estos filtros</h2>
+        <p>Prueba con otros filtros o vuelve más tarde.</p>
+      </div>
+    }
+
+    <div class="app-grid">
+      @for (p of items(); track p.id) {
+        <app-tarjeta-proyecto [proyecto]="p" [puedeGuardar]="esAlumno()" (alternarGuardado)="alternarGuardado($event)" />
+      }
+    </div>
+
+    @if (pagination(); as p) {
+      @if (p.last_page > 1) {
+        <div class="app-paginacion">
+          <ion-button fill="clear" [disabled]="p.current_page <= 1 || cargando()" (click)="cargar(p.current_page - 1)">Anterior</ion-button>
+          <span>Página {{ p.current_page }} de {{ p.last_page }}</span>
+          <ion-button fill="clear" [disabled]="p.current_page >= p.last_page || cargando()" (click)="cargar(p.current_page + 1)">Siguiente</ion-button>
+        </div>
+      }
+    }
+  </div>
+</ion-content>

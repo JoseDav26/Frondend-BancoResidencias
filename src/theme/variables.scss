@@ -1,0 +1,121 @@
+// Tema del Banco de Proyectos, tomado del diseño de Figma:
+// barra lateral azul marino, fondo gris azulado, tarjetas blancas, azul institucional
+// en botones y enlaces, verde aprobado, ámbar pendiente y rojo rechazado. Tipografía Inter.
+// Cambiar un valor aquí actualiza todas las pantallas.
+:root {
+  color-scheme: light dark;
+
+  // --- Paleta ---------------------------------------------------------------
+  --app-navy: #10294b; // barra lateral
+  --app-navy-strong: #0b1f3a;
+  --app-accent: #1b63d1; // botones sólidos y enlaces
+  --app-accent-strong: #154fa8;
+  --app-accent-text: #1b63d1;
+  --app-accent-soft: #e8f0fc;
+  --app-on-accent: #ffffff;
+  --app-bg: #f4f7fb; // fondo de pantalla
+  --app-surface: #ffffff; // tarjetas y campos
+  --app-text: #15233b;
+  --app-text-muted: #5b6b82;
+  --app-text-disabled: #7b8798;
+  --app-border: #dde4ee;
+  --app-danger: #c8281e;
+  --app-success: #157a52;
+  --app-warning: #a86400;
+  --app-shadow: 0 1px 3px rgba(16, 41, 75, 0.08);
+
+  // --- Tipografía -------------------------------------------------------------
+  --app-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --app-font-size: 1rem;
+  --app-font-size-small: 0.875rem;
+  --app-font-size-title: 1.5rem;
+
+  // --- Espaciado y forma (retícula de 8 px, radios de 8 a 12 px) -------------
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 16px;
+  --app-space-4: 24px;
+  --app-space-5: 32px;
+  --app-radius: 12px;
+  --app-radius-field: 8px;
+  --app-radius-pill: 999px;
+  --app-content-max-width: 1180px;
+
+  // --- Variables de Ionic conectadas a la paleta -------------------------------
+  --ion-font-family: var(--app-font);
+  --ion-background-color: var(--app-bg);
+  --ion-background-color-rgb: 244, 247, 251;
+  --ion-text-color: var(--app-text);
+  --ion-text-color-rgb: 21, 35, 59;
+  --ion-border-color: var(--app-border);
+  --ion-item-background: var(--app-surface);
+  --ion-toolbar-background: var(--app-surface);
+  --ion-toolbar-color: var(--app-text);
+  --ion-color-primary: #1b63d1;
+  --ion-color-primary-rgb: 27, 99, 209;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1857b8;
+  --ion-color-primary-tint: #3273d6;
+  --ion-color-danger: #c8281e;
+  --ion-color-danger-rgb: 200, 40, 30;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #b0231a;
+  --ion-color-danger-tint: #ce3e35;
+  --ion-color-success: #157a52;
+  --ion-color-success-rgb: 21, 122, 82;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #126b48;
+  --ion-color-success-tint: #2c8763;
+}
+
+// --- Modo oscuro: sigue al sistema operativo ------------------------------------
+@media (prefers-color-scheme: dark) {
+  :root,
+  :root.md,
+  :root.ios {
+    --app-navy: #0a1a31;
+    --app-accent: #5b93ec;
+    --app-accent-strong: #3f7de6;
+    --app-accent-text: #8fb6f3;
+    --app-accent-soft: #1c2c47;
+    --app-on-accent: #0a1426;
+    --app-bg: #0f1726;
+    --app-surface: #172238;
+    --app-text: #e8eef8;
+    --app-text-muted: #a5b2c6;
+    --app-text-disabled: #7f8ba0;
+    --app-border: #2a3a56;
+    --app-danger: #f2837a;
+    --app-success: #4cc896;
+    --app-warning: #f0b45a;
+    --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --ion-background-color: var(--app-bg);
+    --ion-background-color-rgb: 15, 23, 38;
+    --ion-text-color: var(--app-text);
+    --ion-text-color-rgb: 232, 238, 248;
+    --ion-item-background: var(--app-surface);
+    --ion-toolbar-background: var(--app-surface);
+    --ion-toolbar-color: var(--app-text);
+    --ion-color-primary: #5b93ec;
+    --ion-color-primary-rgb: 91, 147, 236;
+    --ion-color-primary-contrast: #0a1426;
+    --ion-color-primary-contrast-rgb: 10, 20, 38;
+    --ion-color-primary-shade: #5081d0;
+    --ion-color-primary-tint: #6b9eee;
+    --ion-color-danger: #f2837a;
+    --ion-color-danger-rgb: 242, 131, 122;
+    --ion-color-danger-contrast: #000000;
+    --ion-color-danger-contrast-rgb: 0, 0, 0;
+    --ion-color-danger-shade: #d5736b;
+    --ion-color-danger-tint: #f38f87;
+    --ion-color-success: #4cc896;
+    --ion-color-success-rgb: 76, 200, 150;
+    --ion-color-success-contrast: #000000;
+    --ion-color-success-contrast-rgb: 0, 0, 0;
+    --ion-color-success-shade: #43b084;
+    --ion-color-success-tint: #5ecea1;
+  }
+}

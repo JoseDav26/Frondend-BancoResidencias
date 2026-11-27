@@ -1,0 +1,87 @@
+<ion-content>
+  <div class="app-container">
+    <p class="app-migas">{{ auth.usuario()?.rol_label }} / {{ titulo() }}</p>
+    <h1 class="app-page-title">{{ titulo() }}</h1>
+
+    @if (estados().length > 1) {
+      <ion-segment [value]="estadoActivo()" (ionChange)="cambiarEstado('' + ($event.detail.value ?? ''))">
+        @for (e of estados(); track e) {
+          <ion-segment-button [value]="e"><ion-label>{{ nombreEstado(e) }}</ion-label></ion-segment-button>
+        }
+      </ion-segment>
+    }
+
+    <div class="app-filtros app-seccion" style="margin-top: 16px">
+      <ion-input label="Buscar" labelPlacement="stacked" fill="outline" placeholder="Título, folio u objetivo" [debounce]="400" [value]="q()" (ionInput)="q.set($event.detail.value ?? ''); cargar(1)"></ion-input>
+      <ion-select label="Periodo" labelPlacement="stacked" fill="outline" placeholder="Todos" [value]="periodo()" (ionChange)="periodo.set($event.detail.value); cargar(1)">
+        <ion-select-option [value]="null">Todos</ion-select-option>
+        @for (p of catalogos()?.periodos ?? []; track p) {
+          <ion-select-option [value]="p">{{ p }}</ion-select-option>
+        }
+      </ion-select>
+      @if (mios()) {
+        <ion-select label="Estado" labelPlacement="stacked" fill="outline" placeholder="Todos" [value]="estadoActivo() || null" (ionChange)="cambiarEstado($event.detail.value ?? '')">
+          <ion-select-option [value]="null">Todos</ion-select-option>
+          @for (e of catalogos()?.estados ?? []; track e.clave) {
+            <ion-select-option [value]="e.clave">{{ e.nombre }}</ion-select-option>
+          }
+        </ion-select>
+      }
+    </div>
+    <div class="app-filtros-activos">
+      @if (conCandado()) {
+        <app-candado-carrera />
+      }
+      @if (pagination(); as pg) {
+        <span>{{ pg.total }} proyectos</span>
+      }
+      @if (mios()) {
+        <ion-button size="small" routerLink="/proyectos/nuevo">Registrar proyecto</ion-button>
+      }
+    </div>
+
+    @if (cargando() && items().length === 0) {
+      <div class="app-state"><ion-spinner></ion-spinner></div>
+    }
+    @if (error(); as mensaje) {
+      <div class="app-state">
+        <p>{{ mensaje }}</p>
+        <ion-button (click)="cargar(1)">Reintentar</ion-button>
+      </div>
+    } @else if (!cargando() && items().length === 0) {
+      <div class="app-state"><h2>No hay proyectos aquí</h2><p>Cuando haya proyectos en este estado aparecerán en esta lista.</p></div>
+    }
+
+    @if (items().length > 0) {
+      <div class="app-card scroll" style="padding: 0; overflow-x: auto">
+        <table class="app-tabla">
+          <thead>
+            <tr><th>Folio</th><th>Título</th><th>Carreras</th><th>Empresa</th><th>Lugares</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            @for (p of items(); track p.id) {
+              <tr [routerLink]="['/proyecto', p.id]" tabindex="0">
+                <td>{{ p.folio }}</td>
+                <td>{{ p.titulo }}</td>
+                <td>{{ p.carreras_nombres ?? p.carrera }}</td>
+                <td>{{ p.organismo ?? 'Interno' }}</td>
+                <td>{{ p.plazas_ocupadas }} / {{ p.num_estudiantes }}</td>
+                <td><app-estado-badge [estado]="p.estado" [etiqueta]="p.estado_label" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (pagination(); as pg) {
+      @if (pg.last_page > 1) {
+        <div class="app-paginacion">
+          <ion-button fill="clear" [disabled]="pg.current_page <= 1 || cargando()" (click)="cargar(pg.current_page - 1)">Anterior</ion-button>
+          <span>Página {{ pg.current_page }} de {{ pg.last_page }}</span>
+          <ion-button fill="clear" [disabled]="pg.current_page >= pg.last_page || cargando()" (click)="cargar(pg.current_page + 1)">Siguiente</ion-button>
+        </div>
+      }
+    }
+  </div>
+</ion-content>

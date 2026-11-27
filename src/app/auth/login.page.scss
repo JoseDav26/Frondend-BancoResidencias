@@ -1,0 +1,66 @@
+.acceso {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.presentacion {
+  background: var(--app-navy);
+  color: #ffffff;
+  padding: clamp(32px, 6vw, 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.marca img {
+  height: 56px;
+  width: auto;
+}
+h1 {
+  margin: 24px 0 0;
+  font-size: clamp(28px, 3.6vw, 44px);
+  line-height: 1.1;
+  font-weight: 700;
+}
+.presentacion p {
+  max-width: 42ch;
+  color: #c9d6ea;
+}
+.tarjeta {
+  align-self: center;
+  justify-self: center;
+  width: min(420px, calc(100% - 32px));
+  margin: 32px 16px;
+  padding: 32px;
+}
+.sobre {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+h2 {
+  margin: 4px 0 16px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.microsoft {
+  --background: #2f2f2f;
+  --background-hover: #1f1f1f;
+  --color: #ffffff;
+  min-height: 48px;
+}
+@media (max-width: 860px) {
+  .acceso {
+    grid-template-columns: 1fr;
+  }
+  .presentacion {
+    padding: 32px 24px;
+  }
+}

@@ -1,0 +1,195 @@
+<ion-content>
+  <div class="app-container" style="max-width: 960px">
+    @if (cargando()) {
+      <div class="app-state"><ion-spinner></ion-spinner></div>
+    } @else if (proyecto(); as p) {
+      <p class="app-migas">{{ p.folio }} · Periodo {{ p.periodo }}</p>
+      <h1 class="app-page-title">{{ p.titulo }}</h1>
+      <div>
+        <app-estado-badge [estado]="p.estado" [etiqueta]="p.estado_label" />
+        <span class="app-chip">{{ p.tipo === 'externo' ? 'Externo' : 'Interno' }}</span>
+        <span class="app-chip">{{ p.plazas_disponibles }} de {{ p.num_estudiantes }} lugares</span>
+      </div>
+
+      <div class="app-acciones">
+        @if (esAlumno()) {
+          @if (p.estado === 'publicado' || p.estado === 'en_revision_academica') {
+            <ion-button (click)="postularme()">Postularme</ion-button>
+          }
+          <ion-button fill="outline" (click)="alternarGuardado()">
+            <ion-icon slot="start" [name]="p.guardado ? 'bookmark' : 'bookmark-outline'"></ion-icon>
+            {{ p.guardado ? 'Guardado' : 'Guardar' }}
+          </ion-button>
+        } @else {
+          <ion-button fill="outline" (click)="descargarPdf()">
+            <ion-icon slot="start" name="document-text-outline"></ion-icon>Formato PDF
+          </ion-button>
+        }
+        <ion-button fill="outline" (click)="abrirVerificacion()">
+          <ion-icon slot="start" name="qr-code-outline"></ion-icon>Verificación QR
+        </ion-button>
+        @if (p.editable) {
+          <ion-button fill="outline" [routerLink]="['/proyectos', p.id, 'editar']">Corregir propuesta</ion-button>
+          <ion-button fill="clear" color="danger" (click)="eliminar()">Eliminar</ion-button>
+        }
+      </div>
+
+      @if (p.estado === 'registrado' && (p.historial ?? []).length > 1) {
+        @let ultima = (p.historial ?? [])[(p.historial ?? []).length - 1];
+        @if (ultima.observaciones && ultima.estado_nuevo === 'registrado') {
+          <div class="app-aviso ambar app-seccion">Devuelto con observaciones: {{ ultima.observaciones }}</div>
+        }
+      }
+
+      @if (p.transiciones.length > 0) {
+        <section class="app-seccion app-card">
+          <h2>Decisión</h2>
+          <div class="app-acciones" style="margin-top: 0">
+            @for (destino of p.transiciones; track destino) {
+              <ion-button
+                [fill]="esNegativa(destino) ? 'outline' : 'solid'"
+                [color]="esNegativa(destino) ? 'danger' : 'primary'"
+                [disabled]="procesando()"
+                (click)="confirmarTransicion(destino)"
+              >
+                {{ etiquetaAccion(destino) }}
+              </ion-button>
+            }
+          </div>
+        </section>
+      }
+
+      <section class="app-seccion app-card">
+        <h2>Datos generales</h2>
+        <dl class="app-datos">
+          <dt>Departamento</dt><dd>{{ p.departamento }}</dd>
+          <dt>Carreras</dt><dd>{{ p.carreras_nombres ?? p.carrera }}</dd>
+          @if (p.organismo) {
+            <dt>Empresa u organismo</dt><dd>{{ p.organismo }}</dd>
+          }
+          <dt>Docente asesor</dt><dd>{{ p.docente_asesor ?? 'Por asignar' }}</dd>
+          <dt>Tipo de proyecto</dt><dd>{{ p.clasificacion_label }}</dd>
+          <dt>Área del conocimiento</dt><dd>{{ p.area_nombre }}</dd>
+          @if (p.colaboradores) {
+            <dt>Colaboradores</dt><dd>{{ p.colaboradores }}</dd>
+          }
+          <dt>Modalidad</dt><dd>{{ p.modalidad_label }}</dd>
+          <dt>Lugar</dt><dd>{{ p.ubicacion ?? '—' }}</dd>
+          <dt>Perfil requerido</dt><dd>{{ p.perfil_requerido }}</dd>
+        </dl>
+      </section>
+
+      <section class="app-seccion app-card">
+        <h2>Descripción del proyecto</h2>
+        @for (c of campos; track c.campo) {
+          @if (p[c.campo]) {
+            <p><strong>{{ c.etiqueta }}</strong></p>
+            <p class="app-texto">{{ p[c.campo] }}</p>
+          }
+        }
+      </section>
+
+      @if (vePostulantes()) {
+        <section class="app-seccion app-card">
+          <h2>Postulantes ({{ postulaciones().length }})</h2>
+          @if (postulaciones().length === 0) {
+            <p class="app-texto">Aún no hay postulaciones.</p>
+          }
+          <ion-list class="app-list">
+            @for (post of postulaciones(); track post.id) {
+              <ion-item class="app-card" lines="none">
+                @if (p.puede_asignar) {
+                  <ion-checkbox
+                    slot="start"
+                    [checked]="estaElegida(post.id)"
+                    (ionChange)="alternar(post.id, $event.detail.checked)"
+                    [attr.aria-label]="'Elegir a ' + post.estudiante?.nombre"
+                  ></ion-checkbox>
+                }
+                <ion-label class="ion-text-wrap">
+                  <h2>{{ post.estudiante?.nombre }}</h2>
+                  <p>{{ post.estudiante?.numero_control }} · {{ post.estudiante?.carrera }} · {{ post.estudiante?.semestre }}.º semestre</p>
+                  @if (post.motivacion) {
+                    <p>«{{ post.motivacion }}»</p>
+                  }
+                  <span class="app-chip">Afinidad {{ post.afinidad }} %</span>
+                  <app-estado-badge [estado]="post.estado" [etiqueta]="post.estado_label" />
+                </ion-label>
+              </ion-item>
+            }
+          </ion-list>
+
+          @if (p.puede_asignar) {
+            <h2 class="app-seccion">Asignación (reunión de academia)</h2>
+            <div class="app-dos-columnas">
+              <ion-item class="app-field" lines="none">
+                <ion-select label="Docente asesor" labelPlacement="stacked" fill="outline" placeholder="Elige uno" [value]="asesor()" (ionChange)="asesor.set($event.detail.value)">
+                  @for (d of docentes(); track d.id) {
+                    <ion-select-option [value]="d.id">{{ d.nombre }}</ion-select-option>
+                  }
+                </ion-select>
+              </ion-item>
+              <ion-item class="app-field" lines="none">
+                <ion-input label="Fecha de la reunión" labelPlacement="stacked" fill="outline" type="date" [value]="fechaReunion()" (ionInput)="fechaReunion.set($event.detail.value ?? '')"></ion-input>
+              </ion-item>
+            </div>
+            <ion-item class="app-field" lines="none">
+              <ion-textarea label="Observaciones del acta (opcional)" labelPlacement="stacked" fill="outline" [value]="observacionesAsignacion()" (ionInput)="observacionesAsignacion.set($event.detail.value ?? '')"></ion-textarea>
+            </ion-item>
+            <ion-button expand="block" class="ion-margin-top" [disabled]="procesando()" (click)="asignar()">
+              Formalizar asignación ({{ seleccion().length }} de {{ p.num_estudiantes }})
+            </ion-button>
+            <p class="app-ayuda">Los no seleccionados quedan como «No seleccionado» y todos reciben una notificación.</p>
+          }
+        </section>
+      }
+
+      @if (!esAlumno()) {
+        <section class="app-seccion app-card">
+          <h2>Documentos complementarios</h2>
+          <ion-list class="app-list">
+            @for (doc of p.documentos ?? []; track doc.id) {
+              <ion-item class="app-card" lines="none" button (click)="descargarDocumento(doc)">
+                <ion-icon slot="start" name="attach-outline" aria-hidden="true"></ion-icon>
+                <ion-label>{{ doc.nombre_original }}</ion-label>
+                @if (p.editable) {
+                  <ion-button slot="end" fill="clear" color="danger" aria-label="Eliminar documento" (click)="eliminarDocumento(doc, $event)">
+                    <ion-icon slot="icon-only" name="trash"></ion-icon>
+                  </ion-button>
+                }
+              </ion-item>
+            } @empty {
+              <p class="app-texto">Sin documentos.</p>
+            }
+          </ion-list>
+          @if (p.editable) {
+            <input #archivo type="file" hidden accept=".pdf,.doc,.docx,.xlsx,.jpg,.png" (change)="adjuntar($event)" />
+            <ion-button fill="outline" (click)="archivo.click()">
+              <ion-icon slot="start" name="attach-outline"></ion-icon>Adjuntar documento (máx. 5 MB)
+            </ion-button>
+          }
+        </section>
+      }
+
+      <section class="app-seccion app-card">
+        <h2>Historial</h2>
+        <ion-list class="app-list">
+          @for (h of p.historial ?? []; track h.id) {
+            <ion-item class="app-card" lines="none">
+              <ion-label class="ion-text-wrap">
+                <app-estado-badge [estado]="h.estado_nuevo" [etiqueta]="h.estado_label" />
+                <p>{{ h.created_at | date: 'dd/MM/yyyy HH:mm' }} · {{ h.responsable }}</p>
+                @if (h.fecha_reunion) {
+                  <p>Reunión de academia: {{ h.fecha_reunion | date: 'dd/MM/yyyy' }}</p>
+                }
+                @if (h.observaciones) {
+                  <p>{{ h.observaciones }}</p>
+                }
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      </section>
+    }
+  </div>
+</ion-content>

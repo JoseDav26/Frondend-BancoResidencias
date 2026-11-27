@@ -1,0 +1,77 @@
+<ion-app>
+  <ion-split-pane contentId="principal" when="lg" [disabled]="!conMenu()">
+    <ion-menu contentId="principal" class="app-menu-lateral" [disabled]="!conMenu()">
+      <ion-content>
+        <div class="app-marca">
+          @if (logoVisible()) {
+            <img src="assets/logo-itsal.png" alt="Logotipo del ITSAL" (error)="logoVisible.set(false)" />
+          }
+          <strong>ITSAL</strong>
+        </div>
+        <div class="app-marca-sub">Banco de proyectos de residencia</div>
+        @if (auth.usuario(); as u) {
+          <div class="app-menu-rol">{{ u.rol_label }}</div>
+        }
+        <ion-list class="app-menu">
+          @for (opcion of opciones(); track opcion.url) {
+            <ion-menu-toggle [autoHide]="false">
+              <ion-item
+                [routerLink]="opcion.url"
+                routerLinkActive="activo"
+                [routerLinkActiveOptions]="{ exact: true }"
+                routerDirection="root"
+                lines="none"
+                detail="false"
+              >
+                <ion-icon slot="start" [name]="opcion.icono" aria-hidden="true"></ion-icon>
+                <ion-label>{{ opcion.titulo }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          }
+          <ion-item button lines="none" detail="false" (click)="salir()">
+            <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
+            <ion-label>Cerrar sesión</ion-label>
+          </ion-item>
+        </ion-list>
+        <div class="app-menu-pie">Instituto Tecnológico de Salina Cruz</div>
+      </ion-content>
+    </ion-menu>
+
+    <div class="ion-page" id="principal">
+      @if (conMenu()) {
+        <ion-header>
+          <ion-toolbar>
+            <ion-buttons slot="start">
+              <ion-menu-button></ion-menu-button>
+            </ion-buttons>
+            <ion-title>
+              <div class="app-toolbar-marca">
+                @if (logoVisible()) {
+                  <img src="assets/logo-itsal.png" alt="" (error)="logoVisible.set(false)" />
+                }
+                <div>
+                  Instituto Tecnológico de Salina Cruz
+                  <span class="app-toolbar-sub">Plataforma de gestión y vinculación de proyectos</span>
+                </div>
+              </div>
+            </ion-title>
+            <ion-buttons slot="end">
+              <ion-button routerLink="/notificaciones" [attr.aria-label]="'Notificaciones, ' + noLeidas() + ' sin leer'">
+                <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+                @if (noLeidas() > 0) {
+                  <span class="app-chip estado-rechazado">{{ noLeidas() }}</span>
+                }
+              </ion-button>
+              @if (auth.usuario(); as u) {
+                <ion-button routerLink="/mi-cuenta" class="ion-hide-sm-down">
+                  {{ u.name }}
+                </ion-button>
+              }
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+      }
+      <ion-router-outlet></ion-router-outlet>
+    </div>
+  </ion-split-pane>
+</ion-app>
