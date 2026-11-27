@@ -1,4 +1,3 @@
-@"
 # Dependencias y compilados
 /node_modules
 /www
@@ -19,4 +18,3 @@ Thumbs.db
 # Registros
 npm-debug.log*
 *.log
-"@ | Set-Content -Path .gitignore -Encoding utf8
